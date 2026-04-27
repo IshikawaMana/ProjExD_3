@@ -155,7 +155,8 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)
+
         screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()  
@@ -169,22 +170,20 @@ def main():
                 bomb = None
                 beam = None
                 bird.change_img(6, screen)
+                pg.display.update()                
 
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
+                screen.blit(bg_img, [0, 0])
                 bird.change_img(8, screen)
+                fonto = pg.font.Font(None, 80)            
+                txt = fonto.render("Game Over", True, (255, 0, 0)) # 赤色
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+                
                 pg.display.update()
                 time.sleep(1)
                 return
             bomb.update(screen)
-        
-        # if bomb is not None and beam is not None:
-        #     if beam.rct.colliderect(bomb.rct):
-        #         bomb = None
-        #         beam = None
-        #         bird.change_img(6, screen)
-
-        # if bomb is not None:
         
         pg.display.update()
         tmr += 1
