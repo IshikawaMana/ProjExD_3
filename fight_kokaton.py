@@ -9,7 +9,6 @@ WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
     オブジェクトが画面内or画面外を判定し，真理値タプルを返す関数
@@ -149,6 +148,8 @@ def main():
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
+    NUM_OF_BOMBS = 5
+    bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -164,28 +165,27 @@ def main():
         if beam is not None:
             beam.update(screen)
 
-        if bomb is not None and beam is not None:
-            if beam.rct.colliderect(bomb.rct):
-                bomb = None
+        new_bombs = []
+        for bomb in bombs:
+            if beam is not None and beam.rct.colliderect(bomb.rct):
                 beam = None
                 bird.change_img(6, screen)
+                continue  
 
-        if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
+                screen.blit(bg_img, [0, 0])  
                 bird.change_img(8, screen)
                 pg.display.update()
                 time.sleep(1)
                 return
-            bomb.update(screen)
-        
-        # if bomb is not None and beam is not None:
-        #     if beam.rct.colliderect(bomb.rct):
-        #         bomb = None
-        #         beam = None
-        #         bird.change_img(6, screen)
 
-        # if bomb is not None:
-        
+            new_bombs.append(bomb)
+
+        bombs = new_bombs
+
+        for bomb in bombs:
+            bomb.update(screen)
+               
         pg.display.update()
         tmr += 1
         clock.tick(50)
