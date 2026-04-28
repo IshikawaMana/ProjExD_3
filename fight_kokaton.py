@@ -193,10 +193,16 @@ def main():
                 bird.change_img(6, screen)
                 score.value += 1
                 continue  
+                pg.display.update()                
 
             if bird.rct.colliderect(bomb.rct):
                 screen.blit(bg_img, [0, 0])  
+                screen.blit(bg_img, [0, 0])
                 bird.change_img(8, screen)
+                fonto = pg.font.Font(None, 80)            
+                txt = fonto.render("Game Over", True, (255, 0, 0)) # 赤色
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+                
                 pg.display.update()
                 time.sleep(1)
                 return
@@ -218,6 +224,8 @@ def main():
             new_beam_lst.append(beam)
 
         beam_lst = new_beam_lst
+        bomb.update(screen)
+        
         pg.display.update()
         tmr += 1
         clock.tick(50)
