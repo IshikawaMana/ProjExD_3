@@ -49,6 +49,7 @@ class Bird:
         こうかとん画像Surfaceを生成する
         引数 xy：こうかとん画像の初期位置座標タプル
         """
+        self.dire = (+5, 0)
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
@@ -77,7 +78,9 @@ class Bird:
         if check_bound(self.rct) != (True, True):
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
-            self.img = __class__.imgs[tuple(sum_mv)]
+            self.dire = tuple(sum_mv)
+            self.img = __class__.imgs[self.dire]
+
         screen.blit(self.img, self.rct)
 
 class Beam:
@@ -93,7 +96,7 @@ class Beam:
         self.rct = self.img.get_rect()
         self.rct.centery = bird.rct.centery 
         self.rct.left = bird.rct.right 
-        self.vx, self.vy = +5, 0
+        self.vx, self.vy = bird.dire
 
     def update(self, screen: pg.Surface):
         """
@@ -167,34 +170,26 @@ class Explosion:
             self.idx ^= 1
             screen.blit(self.imgs[self.idx], self.rct)
 
-
-        
-
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bomb = Bomb((255, 0, 0), 10)
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    # beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
     NUM_OF_BOMBS = 5
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
-<<<<<<< HEAD
     beam_lst = []
 
-=======
     explosions = []
->>>>>>> explosion
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
-            if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)
+            if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:    # スペースキー押下で
                 beam_lst.append(Beam(bird))
 
         screen.blit(bg_img, [0, 0])
@@ -202,8 +197,8 @@ def main():
         key_lst = pg.key.get_pressed()  
         bird.update(key_lst, screen)
 
-        if beam is not None:
-            beam.update(screen)
+        # if beam is not None:
+        #     beam.update(screen)
 
         new_bombs = []
         for bomb in bombs:
@@ -211,16 +206,17 @@ def main():
             for beam in beam_lst:
                 if beam.rct.colliderect(bomb.rct):
                     hit = True
-                if hit:
-                    continue    #new_bomsにいれないから消える
+                    explosions.append(Explosion(bomb.rct.center))
+                    score.value += 1
+                    break
+            if hit:
+                continue    #new_bomsにいれないから消える
 
-            if beam is not None and beam.rct.colliderect(bomb.rct):
-                beam = None
-                bird.change_img(6, screen)
-                explosions.append(Explosion(bomb.rct.center))
-                score.value += 1
-                continue  
-                pg.display.update()                
+            # if beam is not None and beam.rct.colliderect(bomb.rct):
+            #     beam = None
+            #     bird.change_img(6, screen)
+                # continue  
+                # pg.display.update()                
 
             if bird.rct.colliderect(bomb.rct):
                 screen.blit(bg_img, [0, 0])  
