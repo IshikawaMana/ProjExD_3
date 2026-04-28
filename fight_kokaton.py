@@ -148,6 +148,28 @@ class Score:
         self.img = self.fonto.render(f"Score: {self.value}", 0, self.color)
         screen.blit(self.img, self.rect)
 
+class Explosion:
+    def __init__(self, center: tuple[int, int]):
+        # explosionをリストに入れる
+        origin = pg.image.load("fig/explosion.gif")
+        flip = pg.transform.flip(origin, True, False)
+        self.imgs = [origin, flip]
+
+        self.idx = 0  # どちらの画像を使うか
+        self.rct = self.imgs[0].get_rect()
+        self.rct.center = center
+
+        self.life = 20 
+
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+        if self.life > 0:
+            self.idx ^= 1
+            screen.blit(self.imgs[self.idx], self.rct)
+
+
+        
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -160,8 +182,12 @@ def main():
     NUM_OF_BOMBS = 5
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
+<<<<<<< HEAD
     beam_lst = []
 
+=======
+    explosions = []
+>>>>>>> explosion
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -191,6 +217,7 @@ def main():
             if beam is not None and beam.rct.colliderect(bomb.rct):
                 beam = None
                 bird.change_img(6, screen)
+                explosions.append(Explosion(bomb.rct.center))
                 score.value += 1
                 continue  
                 pg.display.update()                
@@ -213,6 +240,13 @@ def main():
         for bomb in bombs:
             bomb.update(screen)
 
+        new_explosions = []
+        for ex in explosions:
+            ex.update(screen)
+            if ex.life > 0:
+                new_explosions.append(ex)
+                
+        explosions = new_explosions
         score.update(screen)
         new_beam_lst = []
         for beam in beam_lst:
