@@ -152,6 +152,23 @@ class Score:
         self.img = self.fonto.render(f"Score: {self.value}", 0, self.color)
         screen.blit(self.img, self.rect)
 
+class Explosion:
+    def __init__(self):
+        self.exp_origin_img = pg.image.load("fig/explosion.gif")
+        self.exp_flip_img = pg.transform.flip(self.exp_origin_img, True, False)
+        self.rct = self.img.get_rect()
+        self.rct.center = self.rct 
+        self.life = 0
+
+    def update(self, screen:pg.Surface):
+        self.life -= 1
+        if self.life >= 0:
+            while(10):
+                screen.blit(self.exp_origin_img, self.rect)
+                screen.blit(self.exp_flip_img, self.rect)
+
+        
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -164,6 +181,7 @@ def main():
     NUM_OF_BOMBS = 5
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
+    explosion = Explosion()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
