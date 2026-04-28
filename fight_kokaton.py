@@ -223,12 +223,12 @@ def main():
 
             if bird.rct.colliderect(bomb.rct):
                 screen.blit(bg_img, [0, 0])  
-                screen.blit(bg_img, [0, 0])
-                bird.change_img(8, screen)
+                bird.change_img(8, screen)  #8の顔に変更
                 fonto = pg.font.Font(None, 80)            
                 txt = fonto.render("Game Over", True, (255, 0, 0)) # 赤色
-                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2]) #gameoverを中央に表示
                 
+                #画面を1秒表示して終了
                 pg.display.update()
                 time.sleep(1)
                 return
