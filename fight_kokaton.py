@@ -155,8 +155,10 @@ class Explosion:
     def __init__(self, center: tuple[int, int]):
         # explosionをリストに入れる
         origin = pg.image.load("fig/explosion.gif")
-        flip = pg.transform.flip(origin, True, False)
-        self.imgs = [origin, flip]
+        flip1 = pg.transform.flip(origin, True, False)
+        flip2 = pg.transform.flip(origin, False, True)   # 上下反転
+        flip3 = pg.transform.flip(flip1, False, True)   # 上下左右反転
+        self.imgs = [origin, flip1, flip2, flip3]
 
         self.idx = 0  # どちらの画像を使うか
         self.rct = self.imgs[0].get_rect()
