@@ -4,7 +4,6 @@ import sys
 import time
 import pygame as pg
 
-
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +20,6 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
         tate = False
     return yoko, tate
-
 
 class Bird:
     """
@@ -82,7 +80,6 @@ class Bird:
             self.img = __class__.imgs[tuple(sum_mv)]
         screen.blit(self.img, self.rct)
 
-
 class Beam:
     """
     こうかとんが放つビームに関するクラス
@@ -106,7 +103,6 @@ class Beam:
         if check_bound(self.rct) == (True, True):
             self.rct.move_ip(self.vx, self.vy)
             screen.blit(self.img, self.rct)    
-
 
 class Bomb:
     """
@@ -164,13 +160,17 @@ def main():
     NUM_OF_BOMBS = 5
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
+    beam_lst = []
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)
+                beam_lst.append(Beam(bird))
+
         screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()  
@@ -181,6 +181,13 @@ def main():
 
         new_bombs = []
         for bomb in bombs:
+            hit = False
+            for beam in beam_lst:
+                if beam.rct.colliderect(bomb.rct):
+                    hit = True
+                if hit:
+                    continue    #new_bomsにいれないから消える
+
             if beam is not None and beam.rct.colliderect(bomb.rct):
                 beam = None
                 bird.change_img(6, screen)
@@ -195,13 +202,22 @@ def main():
                 return
 
             new_bombs.append(bomb)
-
         bombs = new_bombs
 
         for bomb in bombs:
             bomb.update(screen)
 
         score.update(screen)
+        new_beam_lst = []
+        for beam in beam_lst:
+            beam.update(screen)
+            # 画面外に出たら削除
+            yoko, tate = check_bound(beam.rct)
+            if not (yoko and tate):
+                continue        #スキップするからnew_beam_lstに入らない
+            new_beam_lst.append(beam)
+
+        beam_lst = new_beam_lst
         pg.display.update()
         tmr += 1
         clock.tick(50)
