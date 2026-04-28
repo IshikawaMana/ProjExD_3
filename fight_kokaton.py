@@ -212,6 +212,7 @@ def main():
                     score.value += 1
                     break
             if hit:
+                beam_lst.remove(beam)
                 continue    #new_bomsにいれないから消える
 
             # if beam is not None and beam.rct.colliderect(bomb.rct):
@@ -255,9 +256,7 @@ def main():
                 continue        #スキップするからnew_beam_lstに入らない
             new_beam_lst.append(beam)
 
-        beam_lst = new_beam_lst
-        bomb.update(screen)
-        
+        beam_lst = new_beam_lst        
         pg.display.update()
         tmr += 1
         clock.tick(50)
